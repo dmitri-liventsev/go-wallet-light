@@ -1,10 +1,9 @@
 package services_test
 
 import (
-	"fmt"
-	"os"
 	"testing"
 
+	"github.com/dmitri-liventsev/go-wallet-light/wallet/config"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 	. "github.com/onsi/ginkgo/v2"
@@ -20,7 +19,7 @@ func TestServices(t *testing.T) {
 
 var _ = BeforeSuite(func() {
 	var err error
-	testDB, err = sqlx.Open("pgx", buildTestDBURL())
+	testDB, err = sqlx.Open("pgx", config.LoadDBConfig().DSN())
 	Expect(err).NotTo(HaveOccurred())
 	Expect(testDB.Ping()).NotTo(HaveOccurred())
 
@@ -55,20 +54,3 @@ var _ = AfterSuite(func() {
 		testDB.Close()
 	}
 })
-
-func buildTestDBURL() string {
-	get := func(key, fallback string) string {
-		if v := os.Getenv(key); v != "" {
-			return v
-		}
-		return fallback
-	}
-	return fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		get("DB_USERNAME", "postgres"),
-		get("DB_PASSWORD", "password"),
-		get("DB_HOST", "localhost"),
-		get("DB_PORT", "5432"),
-		get("DB_NAME", "txdb"),
-	)
-}

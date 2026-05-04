@@ -85,8 +85,12 @@ func (c *Controller) handleTransaction(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if err != nil {
-		if errors.Is(err, services.ErrInsufficientFunds) ||
-			errors.Is(err, services.ErrInvalidState) ||
+		if errors.Is(err, services.ErrInsufficientFunds) {
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(`{"status":"ok"}`))
+			return
+		}
+		if errors.Is(err, services.ErrInvalidState) ||
 			errors.Is(err, services.ErrInvalidAmount) {
 			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
 			return

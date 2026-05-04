@@ -17,7 +17,7 @@ func NewTransactionRepository() *TransactionRepository {
 type TxRecord struct {
 	TxID   string
 	UserID int64
-	Amount string
+	Amount int64
 	State  string
 	Type   string
 }

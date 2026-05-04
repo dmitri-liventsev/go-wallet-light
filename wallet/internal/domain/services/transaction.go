@@ -40,7 +40,7 @@ var (
 
 func (s *WalletService) ProcessTransaction(ctx context.Context, p TransactionParams) error {
 	amountFloat, err := strconv.ParseFloat(p.Amount, 64)
-	if err != nil || amountFloat <= 0 {
+	if err != nil || amountFloat < 0 {
 		return ErrInvalidAmount
 	}
 	amountCents := int64(math.Round(amountFloat * 100))
@@ -54,7 +54,7 @@ func (s *WalletService) ProcessTransaction(ctx context.Context, p TransactionPar
 	inserted, err := s.txRepo.InsertIfNew(ctx, tx, repositories.TxRecord{
 		TxID:   p.TransactionID,
 		UserID: p.UserID,
-		Amount: p.Amount,
+		Amount: amountCents,
 		State:  p.State,
 		Type:   p.Type,
 	})
