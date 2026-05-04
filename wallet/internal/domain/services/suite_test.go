@@ -38,7 +38,7 @@ var _ = BeforeSuite(func() {
 			id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
 			tx_id      TEXT        NOT NULL,
 			user_id    BIGINT      NOT NULL,
-			amount     TEXT        NOT NULL,
+			amount     BIGINT      NOT NULL,
 			state      TEXT        NOT NULL,
 			type       TEXT        NOT NULL,
 			status     TEXT        NOT NULL DEFAULT 'pending',

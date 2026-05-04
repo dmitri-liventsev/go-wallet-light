@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     id         UUID        PRIMARY KEY DEFAULT uuid_generate_v4(),
     tx_id      TEXT        NOT NULL,
     user_id    BIGINT      NOT NULL,
-    amount     TEXT        NOT NULL,
+    amount     BIGINT      NOT NULL,
     state      TEXT        NOT NULL,
     type       TEXT        NOT NULL,
     status     TEXT        NOT NULL DEFAULT 'pending',
