@@ -40,7 +40,7 @@ var (
 
 func (s *WalletService) ProcessTransaction(ctx context.Context, p TransactionParams) error {
 	amountFloat, err := strconv.ParseFloat(p.Amount, 64)
-	if err != nil || amountFloat < 0 {
+	if err != nil || amountFloat <= 0 {
 		return ErrInvalidAmount
 	}
 	amountCents := int64(math.Round(amountFloat * 100))
