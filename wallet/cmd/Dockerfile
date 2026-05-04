@@ -9,7 +9,7 @@ COPY . .
 
 ENV GOFLAGS="-buildvcs=false"
 
-RUN go build -o /wallet ./wallet/cmd
+RUN go build -o /wallet ./wallet/cmd;
 
 FROM debian:bookworm-slim
 
