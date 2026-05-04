@@ -30,6 +30,12 @@ type Job struct {
 	Amount float64
 }
 
+type Result struct {
+	UserID  uint64
+	Amount  float64
+	Applied bool
+}
+
 func getBalance(userID uint64, server string) (float64, error) {
 	resp, err := http.Get(fmt.Sprintf("http://%s/user/%d/balance", server, userID))
 	if err != nil {
@@ -51,7 +57,7 @@ func getBalance(userID uint64, server string) (float64, error) {
 	return bal, nil
 }
 
-func worker(wg *sync.WaitGroup, jobs <-chan Job, results chan<- error) {
+func worker(wg *sync.WaitGroup, jobs <-chan Job, applied chan<- Result) {
 	defer wg.Done()
 
 	for job := range jobs {
@@ -62,7 +68,11 @@ func worker(wg *sync.WaitGroup, jobs <-chan Job, results chan<- error) {
 			fmt.Println("Error creating transaction. Status code:"+strconv.Itoa(statusCode), err)
 		}
 
-		results <- err
+		applied <- Result{
+			UserID:  job.UserID,
+			Amount:  job.Amount,
+			Applied: statusCode == 200,
+		}
 	}
 }
 
@@ -94,20 +104,18 @@ func main() {
 	// workers
 	// -------------------------
 	jobs := make(chan Job, *numOfTransactions)
-	results := make(chan error, *numOfTransactions)
+	applied := make(chan Result, *numOfTransactions)
 
 	var wg sync.WaitGroup
 
 	for i := 0; i < *numWorkers; i++ {
 		wg.Add(1)
-		go worker(&wg, jobs, results)
+		go worker(&wg, jobs, applied)
 	}
 
-	netSent := make(map[uint64]float64, len(users))
 	for i := 0; i < *numOfTransactions; i++ {
 		userID := users[rand.Intn(len(users))]
 		amount := float64(rand.Intn(2001)-1000) / 100
-		netSent[userID] += amount
 
 		jobs <- Job{
 			UserID: userID,
@@ -116,13 +124,13 @@ func main() {
 	}
 
 	close(jobs)
-
 	wg.Wait()
-	close(results)
+	close(applied)
 
-	for err := range results {
-		if err != nil {
-			log.Printf("tx error: %v", err)
+	netSent := make(map[uint64]float64, len(users))
+	for r := range applied {
+		if r.Applied {
+			netSent[r.UserID] += r.Amount
 		}
 	}
 
